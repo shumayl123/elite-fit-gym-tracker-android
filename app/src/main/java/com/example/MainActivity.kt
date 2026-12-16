@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -61,6 +62,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.auth.authStateFlow
+import com.example.auth.isFirebaseConfigured
 import com.example.data.repository.EliteFitRepository
 import com.example.ui.components.WorkoutToolsDialog
 import com.example.ui.screens.AuthScreen
@@ -117,12 +119,26 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AppContent() {
+    val context = LocalContext.current
+    val firebaseConfigured = remember(context) { isFirebaseConfigured(context) }
+
+    if (!firebaseConfigured) {
+        AuthScreen(
+            onAuthSuccess = {},
+            isFirebaseConfigured = false
+        )
+        return
+    }
+
     val auth = Firebase.auth
     val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
     val user = currentUser
 
     if (user == null) {
-        AuthScreen(onAuthSuccess = { /* AuthStateListener transitions automatically */ })
+        AuthScreen(
+            onAuthSuccess = { /* AuthStateListener transitions automatically */ },
+            isFirebaseConfigured = true
+        )
     } else {
         key(user.uid) {
             EliteFitMainShell(currentUserId = user.uid)

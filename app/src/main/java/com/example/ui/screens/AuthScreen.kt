@@ -66,7 +66,8 @@ import com.example.ui.theme.SlateWhite
 
 @Composable
 fun AuthScreen(
-    onAuthSuccess: () -> Unit
+    onAuthSuccess: () -> Unit,
+    isFirebaseConfigured: Boolean = true
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -75,14 +76,16 @@ fun AuthScreen(
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(Unit) {
-        attemptAutoSignIn(
-            context = context,
-            credentialManager = credentialManager,
-            onAuthSuccess = onAuthSuccess,
-            onUnauthenticated = { /* Interactive button ready */ },
-            scope = scope
-        )
+    LaunchedEffect(isFirebaseConfigured) {
+        if (isFirebaseConfigured) {
+            attemptAutoSignIn(
+                context = context,
+                credentialManager = credentialManager,
+                onAuthSuccess = onAuthSuccess,
+                onUnauthenticated = { /* Interactive button ready */ },
+                scope = scope
+            )
+        }
     }
 
     Box(
@@ -170,7 +173,12 @@ fun AuthScreen(
             }
 
             Column(modifier = Modifier.padding(top = 20.dp)) {
-                if (errorMessage != null) {
+                val activeNotice = errorMessage ?: if (!isFirebaseConfigured) {
+                    "Google Sign-In requires Firebase configuration (app/google-services.json)."
+                } else {
+                    null
+                }
+                if (activeNotice != null) {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = NavyCard,
@@ -180,7 +188,7 @@ fun AuthScreen(
                             .padding(bottom = 12.dp)
                     ) {
                         Text(
-                            text = errorMessage ?: "",
+                            text = activeNotice,
                             style = MaterialTheme.typography.bodyMedium,
                             color = BrightGold,
                             modifier = Modifier.padding(12.dp)
