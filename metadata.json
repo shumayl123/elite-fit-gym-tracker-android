@@ -1,0 +1,6 @@
+{
+  "name": "Elite Fit",
+  "description": "Premium gym tracker, workout planner, nutrition log, and body transformation analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

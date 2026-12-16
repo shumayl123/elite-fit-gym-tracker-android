@@ -1,0 +1,223 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated athlete profile, fitness objectives, unit preferences, and notification settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "fullName": { "type": "string" },
+        "photoUri": { "type": "string" },
+        "age": { "type": "integer" },
+        "gender": { "type": "string" },
+        "heightCm": { "type": "number" },
+        "currentWeightKg": { "type": "number" },
+        "targetWeightKg": { "type": "number" },
+        "fitnessExperience": { "type": "string" },
+        "activityLevel": { "type": "string" },
+        "fitnessObjective": { "type": "string" },
+        "preferredWorkoutDays": { "type": "array" },
+        "weightUnit": { "type": "string", "enum": ["KG", "LBS"] },
+        "heightUnit": { "type": "string", "enum": ["CM", "FT_IN"] },
+        "dailyCalorieTarget": { "type": "integer" },
+        "dailyStepCount": { "type": "integer" },
+        "dailyWaterTargetMl": { "type": "integer" },
+        "soundEnabled": { "type": "boolean" },
+        "vibrationEnabled": { "type": "boolean" },
+        "defaultRestSeconds": { "type": "integer" },
+        "notifyWorkouts": { "type": "boolean" },
+        "notifyWater": { "type": "boolean" },
+        "notifyMeals": { "type": "boolean" },
+        "notifyActivity": { "type": "boolean" },
+        "notifyWeight": { "type": "boolean" },
+        "notifyGoals": { "type": "boolean" },
+        "activePlanId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "fullName", "age", "gender", "heightCm", "currentWeightKg", "targetWeightKg", "fitnessExperience", "activityLevel", "fitnessObjective", "preferredWorkoutDays", "weightUnit", "heightUnit", "dailyCalorieTarget", "dailyStepCount", "dailyWaterTargetMl", "soundEnabled", "vibrationEnabled", "defaultRestSeconds", "notifyWorkouts", "notifyWater", "notifyMeals", "notifyActivity", "notifyWeight", "notifyGoals", "createdAt", "updatedAt"]
+    },
+    "WorkoutSession": {
+      "title": "WorkoutSession",
+      "description": "Completed or edited gym workout session with exercises, sets, reps, weight, duration, and calories burned.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "muscleGroups": { "type": "array" },
+        "exercises": { "type": "array" },
+        "durationSeconds": { "type": "integer" },
+        "caloriesBurned": { "type": "integer" },
+        "totalVolumeKg": { "type": "number" },
+        "totalSets": { "type": "integer" },
+        "notes": { "type": "string" },
+        "performedAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "muscleGroups", "exercises", "durationSeconds", "caloriesBurned", "totalVolumeKg", "totalSets", "performedAtMs", "createdAt", "updatedAt"]
+    },
+    "WorkoutTemplate": {
+      "title": "WorkoutTemplate",
+      "description": "Custom workout template or scheduled weekly day routine.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "muscleGroup": { "type": "string" },
+        "scheduledDay": { "type": "string" },
+        "exercises": { "type": "array" },
+        "estimatedMinutes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "muscleGroup", "exercises", "estimatedMinutes", "createdAt", "updatedAt"]
+    },
+    "CustomExercise": {
+      "title": "CustomExercise",
+      "description": "User-defined custom exercise added to the exercise library.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "targetMuscle": { "type": "string" },
+        "secondaryMuscles": { "type": "string" },
+        "equipment": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "instructions": { "type": "string" },
+        "recommendedSets": { "type": "integer" },
+        "recommendedReps": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "targetMuscle", "secondaryMuscles", "equipment", "difficulty", "instructions", "recommendedSets", "recommendedReps", "createdAt", "updatedAt"]
+    },
+    "BodyMeasurement": {
+      "title": "BodyMeasurement",
+      "description": "Body weight, composition, circumference measurements, and transformation photo record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "weightKg": { "type": "number" },
+        "bodyFatPercent": { "type": "number" },
+        "chestCm": { "type": "number" },
+        "waistCm": { "type": "number" },
+        "armsCm": { "type": "number" },
+        "thighCm": { "type": "number" },
+        "shoulderCm": { "type": "number" },
+        "photoUri": { "type": "string" },
+        "photoType": { "type": "string" },
+        "recordedAtMs": { "type": "integer" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "weightKg", "recordedAtMs", "createdAt", "updatedAt"]
+    },
+    "NutritionLog": {
+      "title": "NutritionLog",
+      "description": "Logged food diary entry for Breakfast, Lunch, Dinner, or Snacks.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "mealType": { "type": "string", "enum": ["Breakfast", "Lunch", "Dinner", "Snacks"] },
+        "foodName": { "type": "string" },
+        "servings": { "type": "number" },
+        "calories": { "type": "integer" },
+        "proteinG": { "type": "number" },
+        "carbsG": { "type": "number" },
+        "fatG": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "mealType", "foodName", "servings", "calories", "proteinG", "carbsG", "fatG", "createdAt", "updatedAt"]
+    },
+    "CustomFood": {
+      "title": "CustomFood",
+      "description": "User-created custom food item with nutritional macros.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "servingLabel": { "type": "string" },
+        "calories": { "type": "integer" },
+        "proteinG": { "type": "number" },
+        "carbsG": { "type": "number" },
+        "fatG": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "servingLabel", "calories", "proteinG", "carbsG", "fatG", "createdAt", "updatedAt"]
+    },
+    "DailyActivityLog": {
+      "title": "DailyActivityLog",
+      "description": "Daily hydration (ml) and step count record keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "amountMl": { "type": "integer" },
+        "steps": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "amountMl", "steps", "createdAt", "updatedAt"]
+    },
+    "FitnessGoal": {
+      "title": "FitnessGoal",
+      "description": "Personal fitness goal and milestone progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "targetValue": { "type": "number" },
+        "currentValue": { "type": "number" },
+        "unit": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "targetValue", "currentValue", "unit", "completed", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and app settings."
+    },
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/WorkoutSession" },
+      "description": "Completed workout sessions."
+    },
+    "/users/{userId}/workoutTemplates/{templateId}": {
+      "schema": { "$ref": "#/entities/WorkoutTemplate" },
+      "description": "Saved custom workouts and weekly routine templates."
+    },
+    "/users/{userId}/customExercises/{exerciseId}": {
+      "schema": { "$ref": "#/entities/CustomExercise" },
+      "description": "User-created custom exercises."
+    },
+    "/users/{userId}/measurements/{measurementId}": {
+      "schema": { "$ref": "#/entities/BodyMeasurement" },
+      "description": "Body weight and measurement logs."
+    },
+    "/users/{userId}/nutritionLogs/{logId}": {
+      "schema": { "$ref": "#/entities/NutritionLog" },
+      "description": "Daily food diary logs."
+    },
+    "/users/{userId}/customFoods/{foodId}": {
+      "schema": { "$ref": "#/entities/CustomFood" },
+      "description": "User-created custom foods."
+    },
+    "/users/{userId}/waterLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyActivityLog" },
+      "description": "Daily water intake and step logs."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/FitnessGoal" },
+      "description": "Personal fitness goals."
+    }
+  }
+}
