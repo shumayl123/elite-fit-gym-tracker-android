@@ -62,6 +62,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.auth.authStateFlow
+import com.example.auth.getFirebaseConfigIssue
 import com.example.auth.isFirebaseConfigured
 import com.example.data.repository.EliteFitRepository
 import com.example.ui.components.WorkoutToolsDialog
@@ -121,11 +122,13 @@ class MainActivity : ComponentActivity() {
 fun AppContent() {
     val context = LocalContext.current
     val firebaseConfigured = remember(context) { isFirebaseConfigured(context) }
+    val configIssue = remember(context) { getFirebaseConfigIssue(context) }
 
     if (!firebaseConfigured) {
         AuthScreen(
             onAuthSuccess = {},
-            isFirebaseConfigured = false
+            isFirebaseConfigured = false,
+            firebaseConfigIssue = configIssue
         )
         return
     }
@@ -137,7 +140,8 @@ fun AppContent() {
     if (user == null) {
         AuthScreen(
             onAuthSuccess = { /* AuthStateListener transitions automatically */ },
-            isFirebaseConfigured = true
+            isFirebaseConfigured = true,
+            firebaseConfigIssue = configIssue
         )
     } else {
         key(user.uid) {

@@ -67,7 +67,8 @@ import com.example.ui.theme.SlateWhite
 @Composable
 fun AuthScreen(
     onAuthSuccess: () -> Unit,
-    isFirebaseConfigured: Boolean = true
+    isFirebaseConfigured: Boolean = true,
+    firebaseConfigIssue: String? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -76,8 +77,8 @@ fun AuthScreen(
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(isFirebaseConfigured) {
-        if (isFirebaseConfigured) {
+    LaunchedEffect(isFirebaseConfigured, firebaseConfigIssue) {
+        if (isFirebaseConfigured && firebaseConfigIssue == null) {
             attemptAutoSignIn(
                 context = context,
                 credentialManager = credentialManager,
@@ -173,8 +174,8 @@ fun AuthScreen(
             }
 
             Column(modifier = Modifier.padding(top = 20.dp)) {
-                val activeNotice = errorMessage ?: if (!isFirebaseConfigured) {
-                    "Google Sign-In requires Firebase configuration (app/google-services.json)."
+                val activeNotice = errorMessage ?: firebaseConfigIssue ?: if (!isFirebaseConfigured) {
+                    "Firebase is not configured for this build. Place google-services.json in app/google-services.json and rebuild."
                 } else {
                     null
                 }

@@ -9,6 +9,8 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -16,6 +18,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Co
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.auth
@@ -54,6 +57,14 @@ internal fun resolveDefaultWebClientId(context: Context): String? {
     } catch (_: Exception) {
         null
     }
+}
+
+fun getFirebaseConfigIssue(context: Context): String? = when {
+    !isFirebaseConfigured(context) ->
+        "Firebase is not configured for this build. Download google-services.json from Firebase Console, place it at app/google-services.json, and rebuild."
+    resolveDefaultWebClientId(context) == null ->
+        "Google Sign-In Web Client ID (default_web_client_id) is missing. Enable Google Sign-In in Firebase Authentication, ensure SHA-1 is added, and re-download app/google-services.json."
+    else -> null
 }
 
 fun FirebaseAuth.authStateFlow(): Flow<FirebaseUser?> = callbackFlow {
@@ -154,6 +165,23 @@ fun onGoogleSignInClicked(
         } catch (e: GetCredentialCancellationException) {
             Log.w("Auth", "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
             onAuthCancelled()
+        } catch (e: NoCredentialException) {
+            Log.w("Auth", "No Google credential available", e)
+            onAuthError(
+                "No Google account or matching OAuth credential found. Ensure a Google account is signed in on this device and that your signing key's SHA-1/SHA-256 is registered in Firebase."
+            )
+        } catch (e: GetCredentialException) {
+            Log.e("Auth", "Credential Manager error: ${e.type}", e)
+            onAuthError(e.errorMessage?.toString() ?: e.localizedMessage ?: "Google Sign-In failed")
+        } catch (e: FirebaseAuthException) {
+            Log.e("Auth", "FirebaseAuth error: ${e.errorCode}", e)
+            val msg = when (e.errorCode) {
+                "ERROR_NETWORK_REQUEST_FAILED" -> "Network error while signing in. Please check your internet connection."
+                "ERROR_USER_DISABLED" -> "This account has been disabled."
+                "ERROR_INVALID_CREDENTIAL" -> "Invalid Google sign-in credential. Please try again."
+                else -> e.localizedMessage ?: "Authentication failed (${e.errorCode})."
+            }
+            onAuthError(msg)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
